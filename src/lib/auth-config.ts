@@ -15,7 +15,7 @@
  */
 export const cognitoConfig = {
   region: "us-east-1",
-  userPoolId: "us-east-1_FAKEPOOL1",
-  userPoolClientId: "fakeclientid00000000000000",
+  userPoolId: "us-east-1_lH09c2oTe",
+  userPoolClientId: "qita8km0dab6t9f7rv8c7him8",
   domain: "aventura-organizada-fake.auth.us-east-1.amazoncognito.com",
 };
