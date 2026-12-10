@@ -78,20 +78,32 @@ services:
       - "5005:8080"
     restart: unless-stopped
 
-  greatgrandson-aventuraorganizada-financeiro-api:
+  greatgrandson-aventuraorganizada-pagamentos-api:
+    # financeiro.api foi descontinuada — pagamentos.api assume o papel dela
+    # na stack (porta 5003 fica livre; pagamentos.api usa a porta 5004
+    # própria dela, ver README dela, seção "Portas").
     build:
-      context: ../greatgrandson.aventuraorganizada.financeiro.api
-    image: greatgrandson-aventuraorganizada-financeiro-api
-    container_name: greatgrandson-aventuraorganizada-financeiro-api-container
+      context: ../greatgrandson.aventuraorganizada.pagamentos.api
+    image: greatgrandson-aventuraorganizada-pagamentos-api
+    container_name: greatgrandson-aventuraorganizada-pagamentos-api-container
     environment:
-      CONNECTION_STRING: "Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=aventuraorganizada-financeiro;Username=aventuraorganizada-financeiro;Password=${POSTGRES_PASSWORD}"
-      VIAGENS_API_URL: "http://greatgrandson-aventuraorganizada-viagens-api:8080"
+      CONNECTION_STRING: "Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=aventuraorganizada-pagamentos;Username=aventuraorganizada-pagamentos;Password=${POSTGRES_PASSWORD}"
+      COGNITO_REGION: ${COGNITO_REGION}
+      COGNITO_ISSUER: ${COGNITO_ISSUER}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      API_MARKETPLACE: "http://greatgrandson-aventuraorganizada-marketplace-api:8080"
+      CHAVE_INTERNA: ${CHAVE_INTERNA}
+      URL_PUBLICA_API: http://localhost:5004
+      CORS_ORIGENS: "http://localhost:3000,http://localhost:3001,http://localhost:3002"
+      PAGAMENTOS_GATEWAY: ${PAGAMENTOS_GATEWAY:-simulado}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "5003:8080"
+      - "5004:8080"
     depends_on:
-      - greatgrandson-aventuraorganizada-viagens-api
+      - greatgrandson-aventuraorganizada-marketplace-api
     restart: unless-stopped
 
   greatgrandson-aventuraorganizada-marketplace-api:
@@ -152,7 +164,14 @@ services:
         # README do backoffice.web.
         VITE_MARKETPLACE_API_URL: http://localhost:5001
         VITE_VIAGENS_API_URL: http://localhost:5002
-        VITE_FINANCEIRO_API_URL: http://localhost:5003
+        # ⚠️ Stop-gap: financeiro.api foi descontinuada, isso agora aponta
+        # pra pagamentos.api (porta 5004) — mas src/lib/financeiro-api.ts
+        # do backoffice.web ainda espera o FORMATO de endpoints da
+        # financeiro.api antiga, não o de pagamentos.api (Pix/Mercado
+        # Pago). Precisa de uma PR própria no backoffice.web remapeando
+        # financeiro-api.ts/financeiro.tsx pros endpoints reais de
+        # pagamentos.api antes disso funcionar de verdade.
+        VITE_FINANCEIRO_API_URL: http://localhost:5004
     image: greatgrandson-aventuraorganizada-backoffice-web
     container_name: greatgrandson-aventuraorganizada-backoffice-web-container
     ports:
@@ -160,6 +179,7 @@ services:
     depends_on:
       - greatgrandson-aventuraorganizada-marketplace-api
       - greatgrandson-aventuraorganizada-viagens-api
+      - greatgrandson-aventuraorganizada-pagamentos-api
       - greatgrandson-aventuraorganizada-financeiro-api
     restart: unless-stopped
 
