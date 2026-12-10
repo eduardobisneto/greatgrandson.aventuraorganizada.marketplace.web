@@ -130,6 +130,12 @@ services:
         # o front fica sem saber pra onde chamar e TODA request falha,
         # mesmo com a marketplace.api saudável.
         VITE_MARKETPLACE_API_URL: http://localhost:5001
+        # Chave da Maps JavaScript API restrita por HTTP referrer (browser
+        # key), usada pelo mapa do roteiro — DIFERENTE da GOOGLE_MAPS_API_KEY
+        # server-side (Places/Geocoding do autocomplete, consumida pela
+        # marketplace.api). Sem valor, o mapa do roteiro mostra mensagem de
+        # indisponível em vez de quebrar.
+        VITE_GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
     image: greatgrandson-aventuraorganizada-marketplace-web
     container_name: greatgrandson-aventuraorganizada-marketplace-web-container
     environment:
