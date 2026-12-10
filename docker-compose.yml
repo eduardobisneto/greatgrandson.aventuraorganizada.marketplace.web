@@ -69,6 +69,9 @@ services:
       # servidor-a-servidor entre as duas (vincular Fornecedor a Prestador)
       # volta 401.
       CHAVE_INTERNA: ${CHAVE_INTERNA}
+      AWS_ACCESS_KEY_ID: ${PRESTADORES_AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${PRESTADORES_AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
