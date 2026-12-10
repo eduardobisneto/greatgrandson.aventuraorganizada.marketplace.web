@@ -27,6 +27,7 @@ import {
 import { PagamentoModal } from "@/components/PagamentoModal";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { RequireAuth } from "@/components/RequireAuth";
+import { RoteiroMapa } from "@/components/RoteiroMapa";
 import { getDestinos, type Destino } from "@/data/destinos";
 import { getExperiencias, type Experiencia } from "@/data/experiencias";
 import { useAuth } from "@/lib/auth-context";
@@ -1593,6 +1594,10 @@ function DetalhePlanoView({
   const [diaProgramacaoAtual, setDiaProgramacaoAtual] = useState<
     Record<string, number>
   >({});
+  /** Alterna entre a linha do tempo (lista) e o mapa do roteiro, na etapa 6. */
+  const [visualizacaoProgramacao, setVisualizacaoProgramacao] = useState<
+    "lista" | "mapa"
+  >("lista");
 
   const interacoes = planoAtual.interacoes ?? [];
   const pacoteRevisavel = interacoes.some((i) => i.tipo === "pacote_pronto");
@@ -3014,7 +3019,36 @@ function DetalhePlanoView({
                         </p>
                       </div>
 
-                      {renderProgramacaoPorDia()}
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setVisualizacaoProgramacao("lista")}
+                          className={`rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                            visualizacaoProgramacao === "lista"
+                              ? "bg-primary text-primary-foreground"
+                              : "border-2 border-primary bg-transparent text-primary hover:bg-primary/10"
+                          }`}
+                        >
+                          Lista
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVisualizacaoProgramacao("mapa")}
+                          className={`rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                            visualizacaoProgramacao === "mapa"
+                              ? "bg-primary text-primary-foreground"
+                              : "border-2 border-primary bg-transparent text-primary hover:bg-primary/10"
+                          }`}
+                        >
+                          Mapa
+                        </button>
+                      </div>
+
+                      {visualizacaoProgramacao === "lista" ? (
+                        renderProgramacaoPorDia()
+                      ) : (
+                        <RoteiroMapa itens={planoAtual.itinerario} />
+                      )}
 
                       <div className="flex items-center justify-between border-t border-border pt-6">
                         <button
