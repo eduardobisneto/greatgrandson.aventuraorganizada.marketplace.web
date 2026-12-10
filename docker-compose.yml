@@ -1,15 +1,16 @@
 # Stack completa da Aventura Organizada.
 #
-# Requer os outros 6 repositórios clonados como pastas irmãs desta (mesmo
+# Requer os outros 7 repositórios clonados como pastas irmãs desta (mesmo
 # diretório pai), com esses nomes exatos:
 #   ../greatgrandson.aventuraorganizada.backoffice.web
 #   ../greatgrandson.aventuraorganizada.marketplace.api
 #   ../greatgrandson.aventuraorganizada.identity.api
 #   ../greatgrandson.aventuraorganizada.viagens.api
+#   ../greatgrandson.aventuraorganizada.financeiro.api
 #   ../greatgrandson.aventuraorganizada.prestadores.api
 #   ../greatgrandson.aventuraorganizada.prestadores.web
 #
-# As 4 APIs .NET esperam um Postgres já existente com os bancos/usuários
+# As 5 APIs .NET esperam um Postgres já existente com os bancos/usuários
 # criados (ver scripts/00-setup.sql e scripts/create.sql em cada uma) —
 # não um serviço "postgres" deste compose. Por padrão apontam para
 # host.docker.internal (o Postgres rodando no host, ex: via Docker
@@ -71,6 +72,22 @@ services:
       - "5005:8080"
     restart: unless-stopped
 
+  greatgrandson-aventuraorganizada-financeiro-api:
+    build:
+      context: ../greatgrandson.aventuraorganizada.financeiro.api
+    image: greatgrandson-aventuraorganizada-financeiro-api
+    container_name: greatgrandson-aventuraorganizada-financeiro-api-container
+    environment:
+      CONNECTION_STRING: "Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=aventuraorganizada-financeiro;Username=aventuraorganizada-financeiro;Password=${POSTGRES_PASSWORD}"
+      VIAGENS_API_URL: "http://greatgrandson-aventuraorganizada-viagens-api:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "5003:8080"
+    depends_on:
+      - greatgrandson-aventuraorganizada-viagens-api
+    restart: unless-stopped
+
   greatgrandson-aventuraorganizada-marketplace-api:
     build:
       context: ../greatgrandson.aventuraorganizada.marketplace.api
@@ -95,7 +112,15 @@ services:
     restart: unless-stopped
 
   greatgrandson-aventuraorganizada-marketplace-web:
-    build: .
+    build:
+      context: .
+      args:
+        # Alcançada pelo navegador do cliente, não pelo container — por
+        # isso é a porta publicada no host (5001), não o hostname interno
+        # do Docker. Vite inlina isso no build (ver Dockerfile) — sem isso
+        # o front fica sem saber pra onde chamar e TODA request falha,
+        # mesmo com a marketplace.api saudável.
+        VITE_MARKETPLACE_API_URL: http://localhost:5001
     image: greatgrandson-aventuraorganizada-marketplace-web
     container_name: greatgrandson-aventuraorganizada-marketplace-web-container
     environment:
@@ -104,6 +129,8 @@ services:
       HOST: 0.0.0.0
     ports:
       - "3000:3000"
+    depends_on:
+      - greatgrandson-aventuraorganizada-marketplace-api
     restart: unless-stopped
 
   greatgrandson-aventuraorganizada-backoffice-web:
@@ -116,6 +143,7 @@ services:
         # README do backoffice.web.
         VITE_MARKETPLACE_API_URL: http://localhost:5001
         VITE_VIAGENS_API_URL: http://localhost:5002
+        VITE_FINANCEIRO_API_URL: http://localhost:5003
     image: greatgrandson-aventuraorganizada-backoffice-web
     container_name: greatgrandson-aventuraorganizada-backoffice-web-container
     ports:
@@ -123,6 +151,7 @@ services:
     depends_on:
       - greatgrandson-aventuraorganizada-marketplace-api
       - greatgrandson-aventuraorganizada-viagens-api
+      - greatgrandson-aventuraorganizada-financeiro-api
     restart: unless-stopped
 
   greatgrandson-aventuraorganizada-prestadores-web:
