@@ -68,9 +68,7 @@ function PerfilPage() {
     setErroCep(null);
     setBuscandoCep(true);
     try {
-      const resposta = await fetch(
-        `https://viacep.com.br/ws/${digitos}/json/`,
-      );
+      const resposta = await fetch(`https://viacep.com.br/ws/${digitos}/json/`);
       const dados = await resposta.json();
 
       // Se o usuário já digitou outro CEP enquanto essa resposta ainda
@@ -167,7 +165,11 @@ function PerfilPage() {
                       : "bg-secondary text-muted-foreground"
                   }`}
                 >
-                  {index < etapaIndex ? <Check className="h-4 w-4" /> : index + 1}
+                  {index < etapaIndex ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    index + 1
+                  )}
                 </button>
                 {index < ETAPA_ORDER.length - 1 && (
                   <div
@@ -293,9 +295,7 @@ function PerfilPage() {
                       )}
                     </div>
                     {erroCep && (
-                      <p className="mt-1 text-xs text-destructive">
-                        {erroCep}
-                      </p>
+                      <p className="mt-1 text-xs text-destructive">{erroCep}</p>
                     )}
                   </div>
                   <div>
@@ -423,8 +423,8 @@ function PerfilPage() {
             {etapa === "contato" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Por último, um telefone para a gente confirmar detalhes da
-                  sua viagem.
+                  Por último, um telefone para a gente confirmar detalhes da sua
+                  viagem.
                 </p>
                 <div>
                   <label

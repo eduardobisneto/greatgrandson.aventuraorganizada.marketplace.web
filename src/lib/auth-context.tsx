@@ -69,8 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = useCallback(
     async (
-      input: { nome?: string; avatarUrl?: string | undefined } &
-        EnderecoInput,
+      input: { nome?: string; avatarUrl?: string | undefined } & EnderecoInput,
     ) => {
       if (!user) throw new Error("Nenhum usuário autenticado.");
       const atualizado = await updateProfileClient(user.id, input);

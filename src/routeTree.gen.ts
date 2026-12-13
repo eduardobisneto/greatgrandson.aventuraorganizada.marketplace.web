@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AtracoesRouteImport } from './routes/atracoes'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as DestinosRouteImport } from './routes/destinos'
+import { Route as EncontrarRouteImport } from './routes/encontrar'
 import { Route as ExperienciasRouteImport } from './routes/experiencias'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PagamentosRouteImport } from './routes/pagamentos'
@@ -30,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtracoesRoute = AtracoesRouteImport.update({
+  id: '/atracoes',
+  path: '/atracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CadastroRoute = CadastroRouteImport.update({
   id: '/cadastro',
   path: '/cadastro',
@@ -43,6 +50,11 @@ const ContatoRoute = ContatoRouteImport.update({
 const DestinosRoute = DestinosRouteImport.update({
   id: '/destinos',
   path: '/destinos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncontrarRoute = EncontrarRouteImport.update({
+  id: '/encontrar',
+  path: '/encontrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExperienciasRoute = ExperienciasRouteImport.update({
@@ -103,9 +115,11 @@ const PagamentosPagamentoIdRoute = PagamentosPagamentoIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/atracoes': typeof AtracoesRoute
   '/cadastro': typeof CadastroRoute
   '/contato': typeof ContatoRoute
   '/destinos': typeof DestinosRoute
+  '/encontrar': typeof EncontrarRoute
   '/experiencias': typeof ExperienciasRoute
   '/login': typeof LoginRoute
   '/pagamentos': typeof PagamentosRoute
@@ -120,9 +134,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/atracoes': typeof AtracoesRoute
   '/cadastro': typeof CadastroRoute
   '/contato': typeof ContatoRoute
   '/destinos': typeof DestinosRoute
+  '/encontrar': typeof EncontrarRoute
   '/experiencias': typeof ExperienciasRoute
   '/login': typeof LoginRoute
   '/pagamentos': typeof PagamentosRoute
@@ -138,9 +154,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/atracoes': typeof AtracoesRoute
   '/cadastro': typeof CadastroRoute
   '/contato': typeof ContatoRoute
   '/destinos': typeof DestinosRoute
+  '/encontrar': typeof EncontrarRoute
   '/experiencias': typeof ExperienciasRoute
   '/login': typeof LoginRoute
   '/pagamentos': typeof PagamentosRoute
@@ -157,9 +175,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/atracoes'
     | '/cadastro'
     | '/contato'
     | '/destinos'
+    | '/encontrar'
     | '/experiencias'
     | '/login'
     | '/pagamentos'
@@ -174,9 +194,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/atracoes'
     | '/cadastro'
     | '/contato'
     | '/destinos'
+    | '/encontrar'
     | '/experiencias'
     | '/login'
     | '/pagamentos'
@@ -191,9 +213,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/atracoes'
     | '/cadastro'
     | '/contato'
     | '/destinos'
+    | '/encontrar'
     | '/experiencias'
     | '/login'
     | '/pagamentos'
@@ -209,9 +233,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AtracoesRoute: typeof AtracoesRoute
   CadastroRoute: typeof CadastroRoute
   ContatoRoute: typeof ContatoRoute
   DestinosRoute: typeof DestinosRoute
+  EncontrarRoute: typeof EncontrarRoute
   ExperienciasRoute: typeof ExperienciasRoute
   LoginRoute: typeof LoginRoute
   PagamentosRoute: typeof PagamentosRoute
@@ -234,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/atracoes': {
+      id: '/atracoes'
+      path: '/atracoes'
+      fullPath: '/atracoes'
+      preLoaderRoute: typeof AtracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cadastro': {
       id: '/cadastro'
       path: '/cadastro'
@@ -253,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/destinos'
       fullPath: '/destinos'
       preLoaderRoute: typeof DestinosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encontrar': {
+      id: '/encontrar'
+      path: '/encontrar'
+      fullPath: '/encontrar'
+      preLoaderRoute: typeof EncontrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/experiencias': {
@@ -337,9 +377,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AtracoesRoute: AtracoesRoute,
   CadastroRoute: CadastroRoute,
   ContatoRoute: ContatoRoute,
   DestinosRoute: DestinosRoute,
+  EncontrarRoute: EncontrarRoute,
   ExperienciasRoute: ExperienciasRoute,
   LoginRoute: LoginRoute,
   PagamentosRoute: PagamentosRoute,

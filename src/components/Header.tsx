@@ -22,6 +22,8 @@ import {
 
 const navLinks = [
   { to: "/experiencias", label: "Experiências" },
+  { to: "/encontrar", label: "Encontrar" },
+  { to: "/atracoes", label: "Atrações" },
   { to: "/sobre", label: "Sobre" },
   { to: "/contato", label: "Contato" },
 ];
