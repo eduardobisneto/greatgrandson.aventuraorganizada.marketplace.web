@@ -46,7 +46,9 @@ function mascararNome(nome: string): string {
   const partes = nome.trim().split(/\s+/);
   return partes
     .map((parte, i) =>
-      i === 0 ? parte : `${parte[0] ?? ""}${"*".repeat(Math.max(parte.length - 1, 1))}`,
+      i === 0
+        ? parte
+        : `${parte[0] ?? ""}${"*".repeat(Math.max(parte.length - 1, 1))}`,
     )
     .join(" ");
 }
@@ -92,15 +94,15 @@ export function PagamentoModal({
     /^\d{2}\/\d{2}$/.test(validadeCartao) &&
     cvv.length >= 3;
 
-  const podeConfirmar =
-    metodo === "pix" || metodo === "boleto" || cartaoValido;
+  const podeConfirmar = metodo === "pix" || metodo === "boleto" || cartaoValido;
 
   const codigoPix =
     "00020126580014BR.GOV.BCB.PIX0136aventura-organizada@pix.com.br5204000053039865406" +
     valorReais.toFixed(2).replace(".", "") +
     "5802BR5913AVENTURA ORG6009SAO PAULO62070503***6304ABCD";
 
-  const linhaBoleto = "23793.39001 60000.000001 00000.123456 7 89870000" +
+  const linhaBoleto =
+    "23793.39001 60000.000001 00000.123456 7 89870000" +
     String(Math.round(valorReais * 100)).padStart(8, "0");
 
   async function copiar(texto: string, setCopiado: (v: boolean) => void) {
@@ -122,7 +124,8 @@ export function PagamentoModal({
 
     let dadosMascarados: string;
     if (metodo === "pix") {
-      dadosMascarados = "Pagamento via Pix (chave aventura-organizada@pix.com.br)";
+      dadosMascarados =
+        "Pagamento via Pix (chave aventura-organizada@pix.com.br)";
     } else if (metodo === "boleto") {
       dadosMascarados = `Boleto terminado em ${linhaBoleto.slice(-4)}`;
     } else {
@@ -351,8 +354,8 @@ export function PagamentoModal({
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                 <p className="text-sm text-amber-900">
                   O pagamento por boleto depende de processamento bancário e
-                  pode levar até 3 dias úteis pra ser compensado — a
-                  confirmação não é imediata.
+                  pode levar até 3 dias úteis pra ser compensado — a confirmação
+                  não é imediata.
                 </p>
               </div>
               <div>
