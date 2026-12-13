@@ -42,7 +42,7 @@ import {
   getPlanosDoUsuario,
   noitesEntre,
   onPedirListaDeViagens,
-  PRAZO_RESPOSTA_ANALISTA_HORAS,
+  PRAZO_RESPOSTA_AGENTE_HORAS,
   responderPergunta,
   responderSugestao,
   salvarPlanoViagem,
@@ -1655,7 +1655,7 @@ function DetalhePlanoView({
     // Sem gateway de pagamento de verdade por trás disso ainda — simula o
     // tempo de processamento. Fica na própria etapa 5 depois de pagar — só
     // mostra "Sinal pago" e segue a conversa; as etapas 6 e 7 só liberam
-    // juntas quando o analista avisar que a programação está completa.
+    // juntas quando o agente de turismo avisar que a programação está completa.
     await new Promise((resolve) => setTimeout(resolve, 1200));
     const atualizado = confirmarPagamentoSinal(planoAtual.id, detalhes);
     setPagando(false);
@@ -1710,7 +1710,7 @@ function DetalhePlanoView({
           </div>
           <div className="flex-1 pb-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Analista da Aventura Organizada
+              Agente de turismo da Aventura Organizada
             </p>
             <p className="mt-1.5 text-sm text-foreground">
               Programação confirmada para o dia {dia}:
@@ -2448,12 +2448,12 @@ function DetalhePlanoView({
                 Previsão de retorno até{" "}
                 {new Date(
                   new Date(plano.criadoEm).getTime() +
-                    PRAZO_RESPOSTA_ANALISTA_HORAS * 60 * 60 * 1000,
+                    PRAZO_RESPOSTA_AGENTE_HORAS * 60 * 60 * 1000,
                 ).toLocaleDateString("pt-BR")}{" "}
                 às{" "}
                 {new Date(
                   new Date(plano.criadoEm).getTime() +
-                    PRAZO_RESPOSTA_ANALISTA_HORAS * 60 * 60 * 1000,
+                    PRAZO_RESPOSTA_AGENTE_HORAS * 60 * 60 * 1000,
                 ).toLocaleTimeString("pt-BR", {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -2757,7 +2757,7 @@ function DetalhePlanoView({
                             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                               {interacao.autor === "usuario"
                                 ? "Você"
-                                : "Analista da Aventura Organizada"}{" "}
+                                : "Agente de turismo da Aventura Organizada"}{" "}
                               ·{" "}
                               {new Date(interacao.criadoEm).toLocaleDateString(
                                 "pt-BR",
@@ -2953,14 +2953,14 @@ function DetalhePlanoView({
 
                   <div className="rounded-2xl border border-border bg-card p-4">
                     <label
-                      htmlFor="mensagem-analista"
+                      htmlFor="mensagem-agente de turismo"
                       className="text-sm font-medium text-foreground"
                     >
-                      Enviar mensagem para o analista
+                      Enviar mensagem para o agente de turismo
                     </label>
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <textarea
-                        id="mensagem-analista"
+                        id="mensagem-agente de turismo"
                         rows={2}
                         value={mensagem}
                         onChange={(e) => setMensagem(e.target.value)}
@@ -2992,8 +2992,8 @@ function DetalhePlanoView({
                         </h2>
                         <p className="text-sm text-muted-foreground">
                           {!planoAtual.sinalPago
-                            ? `Essa etapa libera assim que você confirmar o pagamento do sinal de R$ ${VALOR_SINAL_REAIS} solicitado pelo analista, na etapa 5.`
-                            : "Essa etapa libera assim que o analista avisar, na etapa 5, que a programação da viagem está completa."}
+                            ? `Essa etapa libera assim que você confirmar o pagamento do sinal de R$ ${VALOR_SINAL_REAIS} solicitado pelo agente de turismo, na etapa 5.`
+                            : "Essa etapa libera assim que o agente de turismo avisar, na etapa 5, que a programação da viagem está completa."}
                         </p>
                         <button
                           type="button"
@@ -3057,7 +3057,7 @@ function DetalhePlanoView({
                           className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <ArrowLeft className="h-4 w-4" />
-                          Ajustar com o analista
+                          Ajustar com o agente de turismo
                         </button>
                         {pacoteRevisavel && !planoAtual.pacoteFechado && (
                           <button
@@ -3100,7 +3100,7 @@ function DetalhePlanoView({
                       className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <ArrowLeft className="h-4 w-4" />
-                      Ajustar com o analista
+                      Ajustar com o agente de turismo
                     </button>
                     <button
                       type="button"

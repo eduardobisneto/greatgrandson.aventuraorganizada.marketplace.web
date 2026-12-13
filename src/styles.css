@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+/* Archivo Black/Inter — direção de arte "Aventura", usada nas telas novas (/encontrar, /atracoes). */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 
@@ -60,6 +62,19 @@
 
   --font-display: "DM Serif Display", Georgia, serif;
   --font-body: "Fira Sans", system-ui, sans-serif;
+
+  /*
+   * Direção de arte "Aventura" (aprovada pelo produto), usada por agora só
+   * nas telas novas (/encontrar, /atracoes) — terracota/âmbar/teal/bege e
+   * Archivo Black pros títulos, sem substituir os tokens acima (forest/
+   * sand/DM Serif Display) que o resto do site já usa.
+   */
+  --color-aventura-terracota: var(--aventura-terracota);
+  --color-aventura-amber: var(--aventura-amber);
+  --color-aventura-teal: var(--aventura-teal);
+  --color-aventura-paper: var(--aventura-paper);
+  --color-aventura-paper-dark: var(--aventura-paper-dark);
+  --font-aventura-display: "Archivo Black", "DM Serif Display", sans-serif;
 }
 
 @theme {
@@ -72,6 +87,12 @@
 
 :root {
   --radius: 0.75rem;
+
+  --aventura-terracota: #e2552b;
+  --aventura-amber: #f2a33c;
+  --aventura-teal: #0e4a49;
+  --aventura-paper: #fcf8ef;
+  --aventura-paper-dark: #f5efe2;
 
   --forest-900: oklch(0.32 0.055 145);
   --forest-800: oklch(0.42 0.075 145);

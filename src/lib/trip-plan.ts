@@ -7,7 +7,7 @@
  * verdade (POST/GET /api/planos-viagem — ver PlanosViagemController.cs,
  * que repassa pra viagens.api), em vez de só gravar no localStorage.
  *
- * O RESTO do arquivo (conversa com o "analista", fila de sugestões,
+ * O RESTO do arquivo (conversa com o "agente", fila de sugestões,
  * itinerário dia a dia, pagamentos) continua simulado 100% em
  * localStorage, de propósito — a viagens.api ainda não expõe nenhum
  * desses recursos (suggestões/interações/itinerário/pagamento), só a
@@ -60,7 +60,7 @@ export interface SelecaoDestino {
 export type CategoriaSugestao =
   "voo" | "transfer" | "acomodacao" | "refeicao" | "passeio" | "geral";
 
-/** Uma opção de resposta pra uma pergunta de múltipla escolha do analista. */
+/** Uma opção de resposta pra uma pergunta de múltipla escolha do agente de turismo. */
 export interface OpcaoResposta {
   id: string;
   label: string;
@@ -105,7 +105,7 @@ export const ETAPA_LABELS: Record<EtapaPlanoViagem, string> = {
 
 export interface Interacao {
   id: string;
-  autor: "usuario" | "analista";
+  autor: "usuario" | "agente";
   texto: string;
   criadoEm: string;
   tipo?:
@@ -119,14 +119,14 @@ export interface Interacao {
   sugestaoStatus?: "pendente" | "aceita" | "recusada";
   /** Categoria da sugestão (voo, transfer, acomodação...) — ajuda a agrupar/filtrar no backoffice. */
   categoria?: CategoriaSugestao | undefined;
-  /** Foto do que está sendo sugerido (hotel, passeio, etc.), enviada junto pelo analista. */
+  /** Foto do que está sendo sugerido (hotel, passeio, etc.), enviada junto pelo agente de turismo. */
   imagem?: string | undefined;
   /** Item que entra na programação (etapa 6) quando essa sugestão for aceita. */
   itemItinerario?: Omit<ItemItinerario, "id"> | undefined;
   /** Itens que entram junto, sem precisar de sugestão própria (ex: café da manhã dos dias seguintes, já incluso no mesmo hotel aceito antes). */
   itensAutomaticos?: Omit<ItemItinerario, "id">[] | undefined;
   /**
-   * Building block comum pras perguntas de múltipla escolha do analista
+   * Building block comum pras perguntas de múltipla escolha do agente de turismo
    * (companhia aérea, tipo de transfer, preferência de prato...) — quando
    * presente, essa interação é uma pergunta com opções de resposta, não
    * uma sugestão concreta pra aceitar/recusar. Ver `responderPergunta`.
@@ -269,7 +269,7 @@ export interface PlanoViagem {
   selecoes: SelecaoDestino[];
   contexto: string;
   interacoes: Interacao[];
-  /** Sugestões do analista ainda não reveladas — cada uma só aparece depois que a anterior é respondida. */
+  /** Sugestões do agente de turismo ainda não reveladas — cada uma só aparece depois que a anterior é respondida. */
   filaSugestoes: SugestaoTemplate[];
   /** Sinal de R$200 pago pelo cliente pra acompanhar a montagem da programação (etapa 6) em tempo real. */
   sinalPago: boolean;
@@ -294,12 +294,12 @@ export interface PlanoViagem {
 export const VALOR_SINAL_REAIS = 200;
 
 /**
- * Prazo prometido pro analista dar o primeiro retorno sobre o plano
+ * Prazo prometido pro agente de turismo dar o primeiro retorno sobre o plano
  * enviado — hoje fixo aqui, mas pensado como um parâmetro que o
  * backoffice vai poder configurar (por agência, por época do ano, por
  * carga de trabalho da equipe etc.), não um número espalhado pelo código.
  */
-export const PRAZO_RESPOSTA_ANALISTA_HORAS = 24;
+export const PRAZO_RESPOSTA_AGENTE_HORAS = 24;
 
 // v2: campos de data/pessoas/interesses/inclusos migraram de nível global
 // pra dentro de cada SelecaoDestino. Muda a versão da chave sempre que o
@@ -322,7 +322,7 @@ function readPlanos(): PlanoViagem[] {
  * /api/planos-viagem/usuario/{id}) mas que não tem registro local
  * enriquecido — ex.: localStorage limpo, ou plano criado em outra
  * sessão/dispositivo. Não tenta reconstruir a conversa simulada com o
- * analista (perderia a narrativa real da etapa em que o plano está);
+ * agente de turismo (perderia a narrativa real da etapa em que o plano está);
  * mostra só os dados que a própria API devolve. `experienciaSlugs` fica
  * vazio de propósito: a API só devolve ids, e resolvê-los de volta pra
  * slug exigiria carregar todas as experiências — não vale o custo só
@@ -469,7 +469,7 @@ export function etapaAtualDoPlano(plano: PlanoViagem): EtapaPlanoViagem {
 function marcadorEtapa(etapa: EtapaPlanoViagem, criadoEm: string): Interacao {
   return {
     id: crypto.randomUUID(),
-    autor: "analista",
+    autor: "agente",
     criadoEm,
     tipo: "mudanca_etapa",
     etapa,
@@ -558,11 +558,11 @@ function gerarNumeroVoo(destinoSlug: string, indice: number): string {
 }
 
 /**
- * Monta a fila completa de sugestões do analista pra um plano, dia a dia,
+ * Monta a fila completa de sugestões do agente de turismo pra um plano, dia a dia,
  * a partir dos destinos/datas escolhidos: hospedagem (com café da manhã já
  * incluso) no dia 1, depois manhã/almoço/tarde todo dia, e jantar/vida
  * noturna nos dias intermediários. Em produção quem decide essas sugestões
- * é o analista, no backoffice — isso aqui simula um roteiro plausível
+ * é o agente de turismo, no backoffice — isso aqui simula um roteiro plausível
  * enquanto esse backoffice não existe (ver `AtualizacaoBackoffice`).
  */
 function gerarFilaDeSugestoes(
@@ -944,7 +944,7 @@ function montarPlanoViagemRequest(
 
 /**
  * Monta o registro local "enriquecido" (conversa simulada com o
- * analista + fila de sugestões) a partir de um plano já criado — usado
+ * agente de turismo + fila de sugestões) a partir de um plano já criado — usado
  * tanto por `salvarPlanoViagem` (plano novo, acabou de ser criado) como
  * por `getPlanosDoUsuario` (plano que já existia na API mas sem registro
  * local, ex.: localStorage limpo ou criado em outra sessão/dispositivo).
@@ -964,7 +964,7 @@ function montarRegistroEnriquecido(
   const fila = gerarFilaDeSugestoes(base.selecoes, destinos);
 
   // A etapa 5 abre com uma conversa comercial de verdade — nenhuma
-  // sugestão aparece ainda. O analista dá boas-vindas, revisa o plano,
+  // sugestão aparece ainda. O agente de turismo dá boas-vindas, revisa o plano,
   // EXPLICA o sinal (o que é e por que existe) e só pede a confirmação
   // depois que o cliente topa. Só depois do pagamento (ver
   // `confirmarPagamentoSinal`) é que a primeira sugestão (a hospedagem) é
@@ -981,8 +981,8 @@ function montarRegistroEnriquecido(
     marcadorEtapa(EtapaPlanoViagem.EmAnalise, horasDepois(agora, 2.5)),
     {
       id: crypto.randomUUID(),
-      autor: "analista",
-      texto: `Bem-vindo(a) à Aventura Organizada! Ficamos muito felizes que você tenha confiado a nós a organização da sua viagem e da diversão da sua família. Nosso time já está analisando tudo com carinho e volta com os próximos passos em até ${PRAZO_RESPOSTA_ANALISTA_HORAS} horas.`,
+      autor: "agente",
+      texto: `Bem-vindo(a) à Aventura Organizada! Ficamos muito felizes que você tenha confiado a nós a organização da sua viagem e da diversão da sua família. Nosso time já está analisando tudo com carinho e volta com os próximos passos em até ${PRAZO_RESPOSTA_AGENTE_HORAS} horas.`,
       criadoEm: horasDepois(agora, 3),
       tipo: "mensagem",
     },
@@ -992,7 +992,7 @@ function montarRegistroEnriquecido(
     ),
     {
       id: crypto.randomUUID(),
-      autor: "analista",
+      autor: "agente",
       texto:
         "Já revisamos os destinos, datas e experiências que você escolheu — temos ótimas opções de hospedagem e passeios preparadas especialmente pra vocês.",
       criadoEm: horasDepois(agora, 5),
@@ -1000,7 +1000,7 @@ function montarRegistroEnriquecido(
     },
     {
       id: crypto.randomUUID(),
-      autor: "analista",
+      autor: "agente",
       texto:
         "Antes de te mostrar as opções, preciso te explicar uma coisa: pra reservar cada etapa da viagem, cobramos um sinal de R$200. Esse valor garante o reconhecimento do nosso trabalho de pesquisa e montagem da viagem, e é 100% descontado do valor final caso você feche a viagem com a gente. Faz sentido pra você?",
       criadoEm: horasDepois(agora, 6),
@@ -1015,7 +1015,7 @@ function montarRegistroEnriquecido(
     },
     {
       id: crypto.randomUUID(),
-      autor: "analista",
+      autor: "agente",
       criadoEm: horasDepois(agora, 7),
       tipo: "plano_pronto",
       texto:
@@ -1050,9 +1050,9 @@ function persistirRegistro(registro: PlanoViagem): void {
 
 /**
  * Envia o plano pra marketplace.api (POST /api/planos-viagem — vira um
- * registro de verdade na viagens.api, visível pro analista no
+ * registro de verdade na viagens.api, visível pro agente de turismo no
  * backoffice) e, com o id real devolvido pela API, monta e persiste
- * localmente a conversa simulada com o analista (ver cabeçalho do
+ * localmente a conversa simulada com o agente de turismo (ver cabeçalho do
  * arquivo pro porquê disso ainda ser local).
  */
 export async function salvarPlanoViagem(
@@ -1150,7 +1150,7 @@ function revelarProximaSugestao(
 
     // A primeira sugestão de cada categoria (voo/transfer, acomodação,
     // refeição, passeio) "conclui" a etapa correspondente do pipeline —
-    // mesma história que o analista vê no Kanban do backoffice.
+    // mesma história que o agente de turismo vê no Kanban do backoffice.
     const etapaDaCategoria = proximaSugestao.categoria
       ? CATEGORIA_PARA_ETAPA[proximaSugestao.categoria]
       : undefined;
@@ -1168,7 +1168,7 @@ function revelarProximaSugestao(
         ...comMarcador,
         {
           id: crypto.randomUUID(),
-          autor: "analista",
+          autor: "agente",
           criadoEm: new Date().toISOString(),
           tipo: "sugestao",
           texto: comRespostaAnterior(proximaSugestao.texto, interacoes),
@@ -1204,7 +1204,7 @@ function revelarProximaSugestao(
       ...comMarcadorDeProposta,
       {
         id: crypto.randomUUID(),
-        autor: "analista",
+        autor: "agente",
         criadoEm: new Date().toISOString(),
         tipo: "pacote_pronto",
         texto:
@@ -1255,7 +1255,7 @@ export function responderSugestao(
 
   // Quem aceita ou recusa é o cliente — isso precisa aparecer no escopo
   // dele na conversa (autor "usuario"), não só como um selo dentro da
-  // mensagem do analista.
+  // mensagem do agente de turismo.
   interacoes = [
     ...interacoes,
     {
@@ -1292,7 +1292,7 @@ export function responderSugestao(
 }
 
 /**
- * Cliente responde uma pergunta de múltipla escolha do analista (ex:
+ * Cliente responde uma pergunta de múltipla escolha do agente de turismo (ex:
  * companhia aérea, tipo de transfer, preferência de prato) — building
  * block comum reaproveitado por qualquer categoria de sugestão, em vez
  * de aceitar/recusar. A escolha fica registrada na própria pergunta e
@@ -1347,13 +1347,13 @@ export function responderPergunta(
 }
 
 /**
- * Contrato do que chega do backoffice (onde o analista trabalha) sobre um
+ * Contrato do que chega do backoffice (onde o agente de turismo trabalha) sobre um
  * plano — hoje aplicado localmente pela própria etapa 5/6 (ver
  * `confirmarPagamentoSinal` e o seed em `salvarPlanoViagem`), mas pensado
  * pra ser exatamente o payload que um webhook real vai entregar quando
  * essa integração existir.
  *
- * Arquitetura pretendida: o analista aceita/envia uma sugestão no
+ * Arquitetura pretendida: o agente de turismo aceita/envia uma sugestão no
  * backoffice → a API do backoffice chama um endpoint desta aplicação (ou
  * da marketplace.api) com esse payload → o servidor persiste no plano
  * (banco compartilhado, não mais localStorage) → o servidor publica a
@@ -1408,7 +1408,7 @@ export function aplicarAtualizacaoDoBackoffice(
   } else {
     const novaInteracao: Interacao = {
       id: crypto.randomUUID(),
-      autor: "analista",
+      autor: "agente",
       criadoEm: new Date().toISOString(),
       texto:
         atualizacao.tipo === "plano_pronto"
@@ -1444,10 +1444,10 @@ export function aplicarAtualizacaoDoBackoffice(
 
 /**
  * Cliente confirma o pagamento do sinal de R$200 — pago pra remunerar o
- * trabalho do analista até aqui caso a viagem não seja fechada, e
+ * trabalho do agente de turismo até aqui caso a viagem não seja fechada, e
  * descontado do pacote se for. Libera a etapa 6 (programação dia a dia) e
  * destrava a etapa 5: nenhuma sugestão aparece antes disso — é só depois
- * do pagamento que o analista revela a primeira (a hospedagem).
+ * do pagamento que o agente de turismo revela a primeira (a hospedagem).
  */
 export function confirmarPagamentoSinal(
   planoId: string,
@@ -1542,7 +1542,7 @@ export function fecharPacote(
   const atual = planos[index]!;
   const valorFinal = atual.valorPacoteReais - VALOR_SINAL_REAIS;
   // Espelha o evento gerado no pagamento do sinal — o cliente vê no
-  // histórico o valor pago e o analista confirma o fechamento, em vez do
+  // histórico o valor pago e o agente de turismo confirma o fechamento, em vez do
   // pagamento simplesmente "sumir" sem deixar rastro na conversa.
   const interacoes = [
     ...(atual.interacoes ?? []),
@@ -1556,7 +1556,7 @@ export function fecharPacote(
     },
     {
       id: crypto.randomUUID(),
-      autor: "analista" as const,
+      autor: "agente" as const,
       criadoEm: new Date().toISOString(),
       tipo: "mensagem" as const,
       texto:
@@ -1596,7 +1596,7 @@ export interface Pagamento {
 /**
  * Lista os pagamentos (sinal e/ou fechamento do pacote) de todos os planos
  * do usuário, derivados do próprio histórico de interações — só existe um
- * pagamento de sinal depois que o analista pede ("plano_pronto"), e só
+ * pagamento de sinal depois que o agente de turismo pede ("plano_pronto"), e só
  * existe um pagamento de pacote depois que a programação está completa
  * ("pacote_pronto").
  */
